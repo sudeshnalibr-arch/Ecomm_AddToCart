@@ -17,7 +17,9 @@ const Home = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [searchValue, setSearchValue] = useState("");
-  const [sorted, setSorted] = useState(null)
+  // const [sorted, setSorted] = useState(null)
+  const [sortType, setSortType] = useState(null);
+
 
   const productsPerPage = 8;
 
@@ -41,29 +43,46 @@ const Home = () => {
   }, [searchValue]);
 
 
+  // Sorting By Name and Price
+  const sortedProducts = useMemo(() => {
+  let sortedArray = [...filteredProducts]; // copy to avoid mutation
+
+    if (sortType === "name") {
+      sortedArray.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    if (sortType === "price") {
+      sortedArray.sort((a, b) => a.price - b.price);
+    }
+
+    return sortedArray;
+  }, [filteredProducts, sortType]);
+
+
+
    // Pagination calculations
-  const indexOfLastProduct = currentPage * productsPerPage;
-  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
-  const currentProducts = filteredProducts.slice(indexOfFirstProduct, indexOfLastProduct);
+    const indexOfLastProduct = currentPage * productsPerPage;
+    const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+    const currentProducts = sortedProducts.slice(indexOfFirstProduct, indexOfLastProduct);
 
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+    const totalPages = Math.ceil(sortedProducts.length / productsPerPage);
 
-
-  const ascending = () => {
-    let sortTitle = currentProducts.sort((a, b) => a.title.localeCompare(b.title));
-    setSorted(sortTitle);
-  };
-  const sortedPrice = () => {
-    let sortPrice = currentProducts.sort((a,b) => a.price - b.price);
-    setSorted(sortPrice);
-  } 
+  //sorting functions
+  // const ascending = () => {
+  //   let sortTitle = currentProducts.sort((a, b) => a.title.localeCompare(b.title));
+  //   setSorted(sortTitle);
+  // };
+  // const sortedPrice = () => {
+  //   let sortPrice = currentProducts.sort((a,b) => a.price - b.price);
+  //   setSorted(sortPrice);
+  // } 
 
   return (
 
     <>
 
-      {/* 🔍 MUI Autocomplete Search */}
-      <div style={{ width: "300px", margin: "20px auto" }}>
+      {/*  MUI Autocomplete Search */}
+      {/* <div style={{ width: "300px", margin: "20px auto" }}>
         <Autocomplete
           freeSolo
             options={items.map((product) => product.title)}
@@ -78,9 +97,44 @@ const Home = () => {
 
       </div>
       <div style={{display:"flex", gap:"30px", marginBottom:"30px"}} >
-        <button onClick={ascending} >By Name</button>
-         <button onClick={sortedPrice} >By Price</button>
-      </div>
+        <button onClick={() => setSortType("name")}>By Name</button>
+        <button onClick={() => setSortType("price")}>By Price</button>
+
+      </div> */}
+
+    {/*  MUI Autocomplete Search */}
+      <div
+        style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        gap: "20px",
+        flexWrap: "wrap",
+        margin: "30px 0 15px 0"
+      }}
+    >
+      <Autocomplete
+        freeSolo
+        options={items.map((product) => product.title)}
+        inputValue={searchValue}
+        onInputChange={(event, newInputValue) =>
+        setSearchValue(newInputValue)
+        }
+        sx={{ width: 300, mr: 4 }}
+        renderInput={(params) => (
+        <TextField {...params} label="Search products" variant="outlined" />
+      )}
+      />
+
+      <button onClick={() => setSortType("name")} style={{ padding: "15px 20px", cursor: "pointer" }}>
+        Sort by Name
+      </button>
+
+      <button onClick={() => setSortType("price")} style={{ padding: "15px 20px", cursor: "pointer" }}>
+        Sort by Price
+      </button>
+    </div>
+
 
 
     <div className="grid">
